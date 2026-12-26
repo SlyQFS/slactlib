@@ -5,14 +5,14 @@ pkgrel=1
 pkgdesc='Local LACT profile wizard and process watcher'
 url='https://github.com/SlyQFS/slactlib'
 arch=('x86_64')
-# No project license has been declared.
+license=('GPL-3.0-only')
 depends=('glibc' 'libgcc')
 makedepends=('cargo')
 checkdepends=()
 optdepends=('lact: profile switching' 'systemd: user service autostart')
 options=('!debug')
 source=("slactlib-$pkgver.tar.gz")
-sha256sums=('650e9ddd54281d5c69470a5c991d9bf41498896acaff2e8af4fbc9dbe028877b')
+sha256sums=('c820207774a1dd09905f60f078afe3bafaabb68461d54776c5ec0d2f77894d88')
 
 prepare() {
   cd "$srcdir/$pkgname-$pkgver"
@@ -38,6 +38,8 @@ package() {
   install -Dm755 target/release/slactlib-watch "$pkgdir/usr/bin/slactlib-watch"
   install -Dm644 packaging/slactlib.service "$pkgdir/usr/lib/systemd/user/slactlib.service"
   install -Dm644 README.md "$pkgdir/usr/share/doc/slactlib/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/doc/slactlib/LICENSE"
+  install -Dm644 NOTICE "$pkgdir/usr/share/doc/slactlib/NOTICE"
   install -Dm644 README.ru.md "$pkgdir/usr/share/doc/slactlib/README.ru.md"
   install -Dm644 AI_GUIDE.md "$pkgdir/usr/share/doc/slactlib/AI_GUIDE.md"
   for doc in packaging.md usage.md usage.ru.md; do

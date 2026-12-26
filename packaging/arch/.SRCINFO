@@ -4,6 +4,7 @@ pkgbase = slactlib
 	pkgrel = 1
 	url = https://github.com/SlyQFS/slactlib
 	arch = x86_64
+	license = GPL-3.0-only
 	makedepends = cargo
 	depends = glibc
 	depends = libgcc
@@ -11,6 +12,6 @@ pkgbase = slactlib
 	optdepends = systemd: user service autostart
 	options = !debug
 	source = slactlib-0.2.1.tar.gz
-	sha256sums = 650e9ddd54281d5c69470a5c991d9bf41498896acaff2e8af4fbc9dbe028877b
+	sha256sums = c820207774a1dd09905f60f078afe3bafaabb68461d54776c5ec0d2f77894d88
 
 pkgname = slactlib

@@ -22,7 +22,7 @@ else
 fi
 for f in /usr/bin/slactlib /usr/bin/slactlib-watch \
   /usr/lib/systemd/user/slactlib.service /usr/share/doc/slactlib/AI_GUIDE.md \
-  /usr/share/doc/slactlib/README.md /usr/share/doc/slactlib/README.ru.md \
+  /usr/share/doc/slactlib/README.md /usr/share/doc/slactlib/README.ru.md /usr/share/doc/slactlib/LICENSE /usr/share/doc/slactlib/NOTICE \
   /usr/share/doc/slactlib/docs/logo.png /usr/share/doc/slactlib/docs/usage.md \
   /usr/share/doc/slactlib/docs/usage.ru.md; do
   test -f "$f"

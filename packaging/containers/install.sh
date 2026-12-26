@@ -5,7 +5,7 @@ dest=${2:?package root}
 install -Dm755 "$src/target/release/slactlib" "$dest/usr/bin/slactlib"
 install -Dm755 "$src/target/release/slactlib-watch" "$dest/usr/bin/slactlib-watch"
 install -Dm644 "$src/packaging/slactlib.service" "$dest/usr/lib/systemd/user/slactlib.service"
-for doc in README.md README.ru.md AI_GUIDE.md; do
+for doc in README.md README.ru.md LICENSE NOTICE AI_GUIDE.md; do
   install -Dm644 "$src/$doc" "$dest/usr/share/doc/slactlib/$doc"
 done
 for doc in packaging.md usage.md usage.ru.md; do

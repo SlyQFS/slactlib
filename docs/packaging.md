@@ -36,13 +36,13 @@ The Arch archive and package are also in `dist/0.2.1/`; see
 `--replace` only when intentionally replacing an existing target package.
 The recipes live in `packaging/containers/`. DEB dependencies are derived by
 `dpkg-shlibdeps`; RPM dependencies are generated from the ELF files by RPM.
-The RPM license field says `Unspecified` because no license was declared.
+The current source is licensed under GPL-3.0-only and future packages include the license. The originally published 0.2.1 packages predate this change.
 These locally built packages are not signed for distribution.
 
 ## Arch release
 
-Use the 0.2.1 source archive alongside `packaging/arch/PKGBUILD` and
-`.SRCINFO`. The recipe pins the archive SHA256. The Arch recipes are distributed
+Generate the source archive from the matching checkout using `scripts/source-archive.sh` alongside `packaging/arch/PKGBUILD` and
+`.SRCINFO`. For the original published 0.2.1 archive, use the recipe from the v0.2.1 tag. The recipe pins the archive SHA256. The Arch recipes are distributed
 separately to avoid a checksum referring to itself. Build as an unprivileged user
 with `makepkg --check`; supply the locked Cargo dependencies before an offline
 build. The watcher is also built without default features. Do not use `-i` or
@@ -85,5 +85,4 @@ generated dependencies in each build. LACT is an optional external service;
 the user unit is optional and must not be enabled by package installation.
 Build with Rust/Cargo compatible with Cargo.lock and a C linker. Run
 `cargo test --locked` in the package check phase. Use native build roots and
-vendor or otherwise supply locked dependencies for offline builds. Do not
-assign a project license until the owner chooses one.
+vendor or otherwise supply locked dependencies for offline builds.

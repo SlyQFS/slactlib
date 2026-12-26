@@ -1,94 +1,105 @@
-# slactlib — Automatic LACT profiles on Linux
+**English** | [Русский](https://github.com/SlyQFS/slactlib/blob/main/README.ru.md)
 
-**A lightweight watcher for switching GPU profiles when games or work apps start.**
+<p align="center">
+  <img src="https://raw.githubusercontent.com/SlyQFS/slactlib/main/docs/logo.png" width="720" alt="slactlib">
+</p>
 
-![Linux](https://img.shields.io/badge/platform-Linux-1793d1) ![Rust](https://img.shields.io/badge/built%20with-Rust-dea584) ![Version](https://img.shields.io/badge/version-0.2.1-5865f2)
+<p align="center"><strong>Automatic LACT profile switching on Linux</strong></p>
 
-[English](README.md) · [Русский](README.ru.md)
+<p align="center">
+  <a href="https://github.com/SlyQFS/slactlib/releases/latest"><img src="https://img.shields.io/github/v/release/SlyQFS/slactlib?style=flat&label=release" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/Linux-x86_64-1793d1?style=flat&logo=linux&logoColor=white" alt="Linux: x86_64">
+  <img src="https://img.shields.io/badge/Rust-Cargo-dea584?style=flat&logo=rust&logoColor=white" alt="Rust: Cargo">
+  <img src="https://img.shields.io/badge/KDE-Plasma-1d99f3?style=flat&logo=kde&logoColor=white" alt="KDE: Plasma">
+</p>
 
-Keep your existing [LACT](https://github.com/ilya-zlobintsev/LACT) profiles and let slactlib select the right one based on running processes. The watcher is event-driven, and the TUI is only needed to configure it. KDE Plasma is the primary target; GNOME and Hyprland have not been verified.
-
-<p align="center"><img src="docs/screenshots/home.png" alt="slactlib demo: game detection, profile mappings and configured targets" width="760"></p>
+**slactlib** automatically switches [LACT](https://github.com/ilya-zlobintsev/LACT) profiles when games or work applications start.
 
 ## Features
 
-- **Automatic game detection:** Steam, Wine and launcher-aware heuristics distinguish games from background tools such as Proton's Xalia. Select an executable manually when needed.
-- **Three profile modes:** GAME takes priority over optional WORK; DESKTOP can follow LACT's native rules.
-- **Low overhead:** the process connector and pidfds avoid constant full process polling. A periodic reconciliation and a fallback scanner handle missed events.
-- **Simple TUI:** configure detection, profile mappings and diagnostics; save with a single Yes/No confirmation after seeing the affected profiles.
-- **Safe integration:** never writes GPU tuning values. Own holds are released when no longer needed; optional Exclusive GAME changes a native rule only with explicit confirmation.
-- **Local snapshots:** compare before/after saved settings and restore local rule drafts without restoring GPU values.
+- Automatic game detection (Steam, Wine/Proton) and manual application selection.
+- Three modes: GAME, WORK and DESKTOP. No direct writes to GPU settings.
+- Simple TUI for configuring LACT profiles, diagnostics and saving settings.
+- Lightweight background watcher: monitors process events instead of scanning continuously.
+
+## Screenshots
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/SlyQFS/slactlib/main/docs/screenshots/home.png" width="760" alt="slactlib main menu">
+  <br><sub>Main menu</sub>
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/SlyQFS/slactlib/main/docs/screenshots/processes.png" width="760" alt="Process selection and game detection">
+  <br><sub>Processes and games</sub>
+</p>
 
 ## Installation
 
-**Requirements:** Linux, LACT for live integration, and Rust/Cargo for source builds. The packaged binaries require glibc and libgcc. Packages are built separately for Arch, Debian 13, Ubuntu 24.04/26.04, Fedora 43/44 and openSUSE Tumbleweed x86_64. See [packaging instructions](docs/packaging.md).
+Unsurprisingly, slactlib requires [LACT](https://github.com/ilya-zlobintsev/LACT). Download the package for your distribution version (x86_64) from [Releases](https://github.com/SlyQFS/slactlib/releases/latest).
 
-```sh
+**Arch Linux:**
+
+```bash
+sudo pacman -U ./slactlib-*-x86_64.pkg.tar.zst
+```
+
+**Debian 13 / Ubuntu 24.04, 26.04:**
+
+```bash
+sudo apt install ./slactlib_*_amd64.deb
+```
+
+**Fedora 43 / 44:**
+
+```bash
+sudo dnf install ./slactlib-*.fc*.x86_64.rpm
+```
+
+**openSUSE Tumbleweed:**
+
+```bash
+sudo zypper install ./slactlib-*.opensuse-tumbleweed.x86_64.rpm
+```
+
+## Build from source
+
+```bash
 git clone https://github.com/SlyQFS/slactlib.git
 cd slactlib
 cargo build --locked --release
 ./target/release/slactlib --demo
 ```
 
-The demo is isolated: no LACT connection or configuration writes. For live setup, stop any existing watcher, run `./target/release/slactlib doctor` and then `./target/release/slactlib setup`. Choose **Save settings**, review the affected profiles, and confirm **Yes** before starting the watcher.
+## Usage
 
-Once installed via a supported package, enable the user service explicitly:
+Run `slactlib setup`, select your LACT profiles, then choose **Save settings** and **Yes**.
 
-```sh
+Enable autostart after setup:
+
+```bash
 systemctl --user enable --now slactlib.service
 ```
 
-**Uninstall:** stop the watcher and restore the native GAME rule if Exclusive is enabled, then remove the package using your distribution's package manager. See the [safe restoration steps](docs/usage.md#exclusive-game) before downgrading or uninstalling. Package installation does not enable the service automatically.
-
-## How it works
-
-1. Select exact LACT profiles for GAME, DESKTOP and optional WORK. **Follow LACT** leaves idle switching to LACT.
-2. The watcher observes the current UID through the Linux process connector, tracks relevant exits using pidfds and reconciles `/proc` periodically. If these facilities are unavailable, it falls back to a five-second scan.
-3. Matching games outrank work apps. Steam/Wine games must show rendering evidence unless manually selected; launcher and Proton support processes are ignored. GAME exit has a configurable delay (two seconds by default).
-4. An approved profile is held through LACT IPC. Only the watcher's own hold is released. The wizard does not modify GPU tuning; LACT's own switching may reset active settings or run hooks, so review before applying.
-
-| Mode | Trigger |
+| Command | Action |
 | --- | --- |
-| GAME | Selected or detected game is running |
-| WORK | Enabled work app is running, with no game |
-| DESKTOP | Neither mode matches; fixed profile or Follow LACT |
+| `slactlib setup` | Configure profiles |
+| `slactlib doctor` | Connection diagnostics |
+| `slactlib --demo` | Demo without changing LACT |
+| `slactlib-watch --dry-run --configured --seconds 20` | Check profile selection without making changes |
 
-<p align="center"><img src="docs/screenshots/processes.png" alt="Demo game detection" width="760"><br><img src="docs/screenshots/save.png" alt="Save settings with explicit Yes or No confirmation" width="760"></p>
+## Uninstall
 
-## Usage and safety
+Stop the service:
 
-- [Full usage guide](docs/usage.md): keyboard shortcuts, mappings, dry-run, service, Exclusive GAME, profile approval, snapshots and upgrades.
-- [AI and manual troubleshooting guide](AI_GUIDE.md): review rules, limits and recovery.
-- [Packaging](docs/packaging.md): supported build targets and ABI limitations.
-
-Check the intended profile without changing LACT:
-
-```sh
-slactlib-watch --dry-run --configured --seconds 20
+```bash
+systemctl --user disable --now slactlib.service
 ```
 
-## Checks
-
-```sh
-./scripts/check.sh     # Formatting, Clippy, tests and release builds
-./scripts/smoke.sh     # Demo and watcher dry run
-./scripts/wine-smoke.sh # Optional isolated Wine check (Wine + bubblewrap)
-```
-
-`python3 scripts/gaming-smoke.py --bin target/release/slactlib --watch-bin target/release/slactlib-watch` runs an isolated fake-IPC and real terminal test. `python3 scripts/capture-tui.py` regenerates the demo screenshots from actual Ratatui frames (Python Pillow and fontconfig required). No real GPU profile writes are performed by these checks.
-
-## Project structure
-
-```text
-src/                 Rust watcher, LACT IPC, configuration and TUI
-src/bin/watch.rs     Standalone watcher entry point (no TUI dependencies)
-src/tui/             Terminal rendering and setup backend
-tests/               Process, profile and IPC regression tests
-scripts/             Checks, isolated smoke tests and packaging tools
-packaging/           Distribution recipes and user service
-docs/                Usage guides, logo and rendered demo screenshots
-```
+If you used Exclusive GAME, restore the native rule by following the [guide](https://github.com/SlyQFS/slactlib/blob/main/docs/usage.md#exclusive-game). Then remove slactlib with your package manager.
 
 ## License
 
-No project license has been declared yet.
+[GPL 3.0](LICENSE)
+
+The banner artwork features Aira from OFF SCRIPT (© OFFscrambledEGG) and is not covered by the GPL license.

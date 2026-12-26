@@ -3,8 +3,7 @@ Version:        0.2.1
 Release:        1%{?dist}
 Summary:        Local LACT profile wizard and process watcher
 URL:            https://github.com/SlyQFS/slactlib
-# The project owner has not declared a license.
-License:        Unspecified
+License:        GPL-3.0-only
 Source0:        slactlib-%{version}.tar.gz
 BuildRequires:  gcc
 BuildRequires:  glibc-devel
@@ -28,6 +27,7 @@ cargo test --locked --jobs 2
 bash packaging/containers/install.sh "$PWD" "%{buildroot}"
 
 %files
+%license LICENSE
 /usr/bin/slactlib
 /usr/bin/slactlib-watch
 /usr/lib/systemd/user/slactlib.service

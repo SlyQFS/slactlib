@@ -1,0 +1,10 @@
+[Unit]
+Description=slactlib LACT profile watcher
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/slactlib-watch
+Restart=no
+
+[Install]
+WantedBy=default.target

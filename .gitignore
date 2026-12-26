@@ -1,0 +1,9 @@
+/target/
+/dist/
+/.agent/
+/build/
+/backups/
+**/__pycache__/
+*.pyc
+*.o
+*.so

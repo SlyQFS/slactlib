@@ -1,0 +1,16 @@
+pkgbase = slactlib
+	pkgdesc = Local LACT profile wizard and process watcher
+	pkgver = 0.2.1
+	pkgrel = 1
+	url = https://github.com/SlyQFS/slactlib
+	arch = x86_64
+	makedepends = cargo
+	depends = glibc
+	depends = libgcc
+	optdepends = lact: profile switching
+	optdepends = systemd: user service autostart
+	options = !debug
+	source = slactlib-0.2.1.tar.gz
+	sha256sums = 9935a6f33cd50c1de76fda51bb23ffb14427a6f943ea24a10623704fcf6b9196
+
+pkgname = slactlib

@@ -1,0 +1,50 @@
+# Maintainer: local build
+pkgname=slactlib
+pkgver=0.2.1
+pkgrel=1
+pkgdesc='Local LACT profile wizard and process watcher'
+url='https://github.com/SlyQFS/slactlib'
+arch=('x86_64')
+# No project license has been declared.
+depends=('glibc' 'libgcc')
+makedepends=('cargo')
+checkdepends=()
+optdepends=('lact: profile switching' 'systemd: user service autostart')
+options=('!debug')
+source=("slactlib-$pkgver.tar.gz")
+sha256sums=('9935a6f33cd50c1de76fda51bb23ffb14427a6f943ea24a10623704fcf6b9196')
+
+prepare() {
+  cd "$srcdir/$pkgname-$pkgver"
+  CARGO_HOME="${CARGO_HOME:-$srcdir/cargo-home}" cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "$srcdir/$pkgname-$pkgver"
+  export RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }--remap-path-prefix=$srcdir=/usr/src/slactlib"
+  CARGO_HOME="${CARGO_HOME:-$srcdir/cargo-home}" cargo build --frozen --release
+  CARGO_HOME="${CARGO_HOME:-$srcdir/cargo-home}" cargo build --frozen --release --no-default-features --bin slactlib-watch
+}
+
+check() {
+  cd "$srcdir/$pkgname-$pkgver"
+  export RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }--remap-path-prefix=$srcdir=/usr/src/slactlib"
+  CARGO_HOME="${CARGO_HOME:-$srcdir/cargo-home}" cargo test --frozen
+}
+
+package() {
+  cd "$srcdir/$pkgname-$pkgver"
+  install -Dm755 target/release/slactlib "$pkgdir/usr/bin/slactlib"
+  install -Dm755 target/release/slactlib-watch "$pkgdir/usr/bin/slactlib-watch"
+  install -Dm644 packaging/slactlib.service "$pkgdir/usr/lib/systemd/user/slactlib.service"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/slactlib/README.md"
+  install -Dm644 README.ru.md "$pkgdir/usr/share/doc/slactlib/README.ru.md"
+  install -Dm644 AI_GUIDE.md "$pkgdir/usr/share/doc/slactlib/AI_GUIDE.md"
+  for doc in packaging.md usage.md usage.ru.md; do
+    install -Dm644 "docs/$doc" "$pkgdir/usr/share/doc/slactlib/docs/$doc"
+  done
+  install -Dm644 docs/logo.png "$pkgdir/usr/share/doc/slactlib/docs/logo.png"
+  for screen in home processes work save mappings targets doctor game-review; do
+    install -Dm644 "docs/screenshots/$screen.png" "$pkgdir/usr/share/doc/slactlib/docs/screenshots/$screen.png"
+  done
+}

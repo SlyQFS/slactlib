@@ -67,8 +67,9 @@ def wait_for(needle):
 
 try:
     resize(24, 80)
-    wait_for(b"Setup menu")
-    os.write(master, b"jjjjj\r")
+    wait_for(b"Profile setup")
+    wait_for(b"Save settings")
+    os.write(master, b"j\r")
     wait_for(b"Mapping rules")
     os.write(master, b"\r")
     wait_for(b"Available targets")
@@ -76,14 +77,20 @@ try:
     time.sleep(0.3)
     os.write(master, b"\x1b")
     time.sleep(0.3)
-    os.write(master, b"jjjjjj\r")
+    os.write(master, b"jjjj\r")
     wait_for(b"Local findings")
     os.write(master, b"\x1b")
     time.sleep(0.3)
-    os.write(master, b"jjj\r")
-    wait_for(b"Actions & consent")
-    os.write(master, b"\x1b")
-    time.sleep(0.3)
+    os.write(master, b"s")
+    wait_for(b"Save this configuration?")
+    os.write(master, b"\r")  # No is the default.
+    wait_for(b"Profile setup")
+    os.write(master, b"s")
+    wait_for(b"Save this configuration?")
+    os.write(master, b"y")
+    wait_for(b"Demo save simulated")
+    os.write(master, b"\r")
+    wait_for(b"Profile setup")
     os.write(master, b"?")
     wait_for(b"Navigation")
     resize(30, 100)
@@ -99,7 +106,7 @@ try:
         time.sleep(0.05)
     else:
         raise RuntimeError("Demo did not exit")
-    print("PTY demo 80x24, mappings, targets, doctor, review, Help, resize 100x30, quit: passed")
+    print("PTY demo 80x24, mappings, targets, diagnostics, Save No/Yes, Help, resize 100x30, quit: passed")
 finally:
     try:
         if os.waitpid(pid, os.WNOHANG)[0] == 0:

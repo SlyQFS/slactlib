@@ -12,7 +12,7 @@ checkdepends=()
 optdepends=('lact: profile switching' 'systemd: user service autostart')
 options=('!debug')
 source=("slactlib-$pkgver.tar.gz")
-sha256sums=('9935a6f33cd50c1de76fda51bb23ffb14427a6f943ea24a10623704fcf6b9196')
+sha256sums=('650e9ddd54281d5c69470a5c991d9bf41498896acaff2e8af4fbc9dbe028877b')
 
 prepare() {
   cd "$srcdir/$pkgname-$pkgver"

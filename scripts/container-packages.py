@@ -235,6 +235,7 @@ def main():
         else:
             subprocess.run([
                 "tar", "--sort=name", "--mtime=@0", "--owner=0", "--group=0", "--numeric-owner",
+                "--exclude=*/__pycache__", "--exclude=*.pyc",
                 f"--transform=s,^,slactlib-{VERSION}/,", "-czf", archive,
                 "Cargo.toml", "Cargo.lock", "src", "tests", "examples", "scripts", "packaging",
                 "README.md", "README.ru.md", "AI_GUIDE.md", "AGENTS.md", "docs",
